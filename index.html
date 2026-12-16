@@ -1,0 +1,557 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XGIMI HORIZON 20 Max · 3D Projektionsplaner</title><style>
+:root{color-scheme:dark;--bg:#0e131a;--panel:#171f29;--line:#303d4b;--muted:#a6b5c5;--accent:#70d9e3;--ok:#70d6b1;--warn:#ffd08c;--bad:#ff9292}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eaf1f7;font:14px system-ui,Segoe UI,sans-serif}header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}h1{font-size:21px;margin:0;font-weight:650;letter-spacing:-.4px}small,.muted{color:var(--muted);font-size:12px;line-height:1.55}.tag{border:1px solid var(--line);padding:6px 10px;border-radius:20px;white-space:nowrap;color:var(--accent);font-size:12px}main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;padding:14px;max-width:1800px;margin:auto}.left{min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line)}button,select,input{font:inherit;color:inherit;background:#101821;border:1px solid #3a4b5c;border-radius:6px;padding:7px 10px}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:hover,button.active{background:#234651;border-color:#70d9e3;color:#b8f5f6}button.primary{background:#1e525d;border-color:#478d97}canvas{display:block;width:100%;height:clamp(460px,65vh,820px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.metric{padding:13px 15px}.metric b{font-size:23px;display:block;margin:5px 0;font-weight:650;letter-spacing:-.6px}.metric small{display:block}.side{display:flex;flex-direction:column;gap:10px}.section{padding:13px 14px}.section h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#c7d7e5;margin:0 0 12px}.field{margin:8px 0}.field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#d4dfe8}.field input[type=number]{width:89px;text-align:right;font-variant-numeric:tabular-nums;padding:5px 7px}.field input[type=range]{width:100%;accent-color:var(--accent);margin:7px 0 0;padding:0;cursor:pointer}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair label{display:block;font-size:12px;color:var(--muted)}.pair input{display:block;width:100%;margin-top:5px}.status{border-left:3px solid var(--accent);padding:10px 12px;margin:8px 0;background:#111a23;line-height:1.5;font-size:13px}.status.ok{border-color:var(--ok)}.status.warn{border-color:var(--warn)}.status.bad{border-color:var(--bad)}.status strong{display:block;margin-bottom:3px}.warntext{color:var(--warn)}.checks{display:flex;gap:6px;flex-wrap:wrap}.checks label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}input[type=checkbox]{accent-color:var(--accent)}.details{margin-top:12px;padding:16px 19px;line-height:1.65;color:#c8d6e2}.details h2{font-size:16px;color:#fff}.details summary{cursor:pointer;color:#dce7f1;font-weight:650}a{color:#8edce9}table{border-collapse:collapse;width:100%;font-size:13px}td{padding:6px;border-bottom:1px solid var(--line)}td:last-child{text-align:right}#mini{height:210px;cursor:default}.minihead{padding:9px 13px 0;font-size:12px;color:var(--muted)}.sep{height:1px;background:var(--line);margin:12px 0}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.num{font-variant-numeric:tabular-nums} @media(max-width:950px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}canvas{height:55vh;min-height:400px}}@media(max-width:570px){header{padding:12px;align-items:flex-start}.tag{display:none}main{padding:8px}.side{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric b{font-size:19px}canvas{min-height:360px}.bar button{font-size:12px;padding:6px}.details{padding:12px}}
+</style></head><body><header><div><h1>HORIZON 20 Max <span style="color:var(--accent)">/</span> 3D-Projektionsplaner</h1><small>Optische Installationsplanung · XGIMI XR16A · Maße in Metern · Version 1.6</small></div><div class="tag">OFFLINE · Golf-Simulator Raum · realistischere 3D-Darstellung · 16:9 · 1,20–1,50:1</div></header><main><div class="left"><div class="panel"><div class="bar"><button data-view="iso" class="active">3D</button><button data-view="front">Vorne</button><button data-view="top">Oben</button><button data-view="side">Seite</button><button data-view="rear">Rückseite</button><span style="flex:1"></span><button id="orbit" class="active">Drehen</button><button id="move">Beamer bewegen</button><button id="heightMove">Höhe bewegen</button><button id="rotateProjector">Beamer drehen</button><button id="resetCam" title="Ansicht zurücksetzen">↺</button></div><canvas id="scene" aria-label="Interaktiver dreidimensionaler Raum mit Projektor und Leinwand"></canvas><div class="foot"><small id="interaction">Ziehen: Raum drehen · Mausrad: Ansicht zoomen · Beamer anklicken und ziehen: Position</small><div class="legend"><span><i class="dot" style="background:#75dbe7"></i>Optischer Strahl</span><span><i class="dot" style="background:#6fc7ff"></i>Digital korrigiertes Nutzbild</span><span><i class="dot" style="background:#ffd08c"></i>Näherung / ungeprüft</span><span><i class="dot" style="background:#ec6c6c"></i>Grenze / Überstand</span></div></div></div><div class="metrics"><div class="panel metric"><small>Nutzbild · B × H (Umgrenzung)</small><b id="imageSize">–</b><small id="contentDiag">–</small><small id="edgeSize"></small><small id="rasterSize">–</small><small id="diag">–</small></div><div class="panel metric"><small>Abstand für eingepasstes Nutzbild</small><b id="throwRange">–</b><small id="throwNote">Rein optisch · Weitwinkel bis Tele</small></div><div class="panel metric"><small>Leinwandabdeckung (Nutzbild)</small><b id="coverage">–</b><small id="coverageSub">–</small></div></div><div class="panel details"><details open><summary>Optik, Quellen und Modellgrenzen</summary><h2>Berechnungsmodell</h2><p>Die Leinwand liegt in der Ebene z = 0. Die Linse befindet sich bei (x, Leinwandmitte + Δy, d). d ist der senkrechte Abstand von der Linsenfront zur Leinwand, nicht die schräge Strecke zur Bildmitte. Die Drehung θ um die Hochachse (Gieren) wird durch Schnitt der gedrehten Randstrahlen mit der Leinwandebene berechnet. Für lokale Strahlsteigungen u und v gilt x = X + d × (sin θ + u cos θ)/(cos θ − u sin θ), y = ΔY + d × v/(cos θ − u sin θ). Lens Shift verschiebt die lokalen Strahlsteigungen. Die Bildmaße bei Drehung sind die achsenparallele Umgrenzung, zusätzlich werden beide Seitenhöhen angezeigt. Die Diagonale bei Schrägprojektion wird nicht als reguläre Bilddiagonale ausgewiesen. Die Winkelgrenze ±45° ist eine Simulationsgrenze, keine Herstellerfreigabe. Die automatische Einpassung und der Abstandsbereich gelten ausschließlich bei 0°. Bei aktivierter kontinuierlicher automatischer Trapezkorrektur (ISA 5.0) wird das sichtbare Nutzbild als digital entzerrtes Rechteck innerhalb des optischen Trapezes angenähert. Die exakte Firmware-Strategie hierfür veröffentlicht XGIMI nicht; dargestellt wird deshalb eine konservative Rechteck-Einpassung, nicht der exakte interne Algorithmus. Ohne ISA 5.0 richtet die Lens-Shift-Zentrierung bei Drehung den mittleren Bildstrahl aus, nicht die Flächenmitte des Trapezes. Bei 0° gilt B = d / R, H = B × 9/16, Diagonale = √(B² + H²) / 0,0254. Der optische Zoom wird als relativer Bildgrößenfaktor Z = 1,50 / R dargestellt (1,00–1,25; größerer Wert = größeres Bild). Es gilt B = d × Z / 1,50. 1,00× entspricht Tele (R = 1,50), 1,25× Weitwinkel (R = 1,20). Die genaue Zuordnung zur Firmware-Anzeige bzw. Motorposition ist nicht dokumentiert. Das Projektionsverhältnis ist die maßgebliche Größe. Digitaler Zoom wird weiterhin nicht modelliert. Die kontinuierliche automatische Trapezkorrektur (ISA 5.0) kann optional angenähert dargestellt werden. Die Signalauflösung bestimmt das Nutzbild: Bei proportionaler Einpassung in das feste 16:9-Raster gilt Nutzbreite = min(B, H × Signalverhältnis), Nutzhöhe = Nutzbreite / Signalverhältnis. Die Auswahl ist keine Liste bestätigter HDMI-Modi; tatsächliches Skalierungsverhalten und Signalannahme hängen von Quelle und Firmware ab. Schwarze Balken können als Restlicht sichtbar bleiben. „Nutzbild einpassen“ darf das optische Raster über die Leinwand hinaus verschieben; „16:9-Raster einpassen“ vermeidet dies bei zentriertem Bild.</p><p><strong>Lens Shift:</strong> XGIMI nennt ±120 % vertikal und ±45 % horizontal, bei Werkseinstellung V +100 % / H 0 %. PCMag maß nur die Hälfte der nominell suggerierten Auslenkung; die Projektordatenbank nennt ±60 % der Bildhöhe und ±22,5 % der Bildbreite. Deshalb wird mit diesen physischen Einzelachsengrenzen gerechnet (Prozent bezogen auf halbe Bildhöhe/-breite). Die Herstellerunterlagen veröffentlichen keine belastbare Kennlinie der kombinierten Verschiebung in Abhängigkeit von beiden Achsen und Zoom. Der maximale horizontale Shift ist laut XGIMI nur bei V = 0 % möglich. Zwei gleichzeitig von null abweichende Werte werden daher nicht als sicher erreichbar bestätigt; die gestrichelte gelbe Projektion ist eine hypothetische Geometrie, kein Funktionsnachweis. Einzelachsengrenzen sind Planungswerte, keine Vermessung deines Exemplars.</p><p>Die äußere Gerätegröße beträgt 298 × 249 × 190 mm (B × H × T). Das Gehäuse ist anhand von Produktfotos angenähert; die Linsenlage relativ zum Sockel, Innenoptik, Entlüftung und Halterung sind nicht bemaßt veröffentlicht. Die Kollisionsprüfung ist entsprechend nur näherungsweise. Der Lichtkegel visualisiert geometrische Randstrahlen, nicht die tatsächliche Streulicht- oder Helligkeitsverteilung. Raum und Bildmotiv sind illustrative 3D-Geometrie, keine fotometrische Simulation.</p><h2>Technische Daten und Dokumentation</h2><table><tr><td>Modell / DLP-Chip</td><td>XR16A / 0,47″ DMD</td></tr><tr><td>Auflösung / Seitenverhältnis</td><td>3840 × 2160 / 16:9</td></tr><tr><td>Lichtquelle / nominelle Lichtleistung</td><td>RGB Triple-Laser / 5.700 ISO lm</td></tr><tr><td>Bildgröße / Empfehlung</td><td>40–300″ / 60–150″</td></tr><tr><td>Optischer Zoom / Fokus</td><td>1,25× / motorisiert</td></tr><tr><td>Gewicht / Leistungsaufnahme</td><td>5,4 kg / ≤280 W</td></tr><tr><td>HDR</td><td>HDR10+, Dolby Vision, IMAX Enhanced</td></tr><tr><td>Audio / System</td><td>2 × 12 W / Google TV</td></tr><tr><td>Netzwerk</td><td>Wi-Fi 6 / Bluetooth 5.2</td></tr></table><p>Am Gerät: Alle Einstellungen → Projektor → Bildkorrektur → Bildzoom bzw. Objektivverschiebung. Laut XGIMI bietet ISA 5.0 eine kontinuierliche automatische Trapezkorrektur und automatische Bildausrichtung. Gleichzeitig weist XGIMI darauf hin, dass bei aktiviertem Lens Shift automatische Keystone-Korrektur, Autofokus, Wandfarbanpassung und Augenschutz nicht verfügbar sind. Der Hersteller empfiehlt 60–150 Zoll; darüber ist die Geometrie nicht automatisch unzulässig, aber die verfügbare Bildhelligkeit und Qualität hängen vom Modus, Raum und der Leinwand ab.</p><p><a href="https://de.xgimi.com/pages/horizon-20-max" target="_blank" rel="noopener">XGIMI Deutschland: technische Daten und Fußnoten</a> · <a href="https://helpcenter.xgimi.com/hc/en-gb/articles/50259180885017-User-Guide" target="_blank" rel="noopener">Original-Handbuch (mehrsprachig)</a> · <a href="https://helpcenter.xgimi.com/hc/de/articles/50259135502233-Wie-verwende-ich-die-Objektivverschiebung-Funktion-der-HORIZON-20-Serie" target="_blank" rel="noopener">Lens Shift</a> · <a href="https://helpcenter.xgimi.com/hc/de/articles/50259160508697-Unterst%C3%BCtzt-die-HORIZON-20-Serie-den-Bildzoom" target="_blank" rel="noopener">Bildzoom</a> · <a href="https://global.xgimi.com/pages/projector-calculator" target="_blank" rel="noopener">Hersteller-Projektionsrechner</a> · <a href="https://tech.yahoo.com/home-entertainment/tvs/articles/xgimi-horizon-20-max-100000691.html" target="_blank" rel="noopener">PCMag: gemessener Lens Shift</a> · <a href="https://www.projector-database.com/pro/xgimihorizon20max-en.html" target="_blank" rel="noopener">Projektordatenbank</a> · <a href="https://www.digitalfernsehen.de/tests/xgimi-horizon-20-max-im-test-rgb-laserlicht-fuer-leuchtstarke-hdr-kinobilder-df-tech-1161372/" target="_blank" rel="noopener">DF-Tech Praxistest</a>. Recherche: 16.12.2026.</p></details></div></div><aside class="side"><div class="panel section"><h2>01 · Position der Linse</h2><div id="positionFields"></div><small>Positives X = rechts, positives ΔY = oberhalb der Leinwandmitte (Blick zur Leinwand). Positive Drehung = Projektor blickt nach rechts. Hochachse = Z in üblicher Raumkonvention (intern Y).</small><div class="sep"></div><small id="lensHeight"></small><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button id="center">Linse zentrieren</button><button id="fit" class="primary">Nutzbild einpassen</button><button id="fitRaster">16:9-Raster einpassen</button></div></div><div class="panel section"><h2>02 · Optischer Zoom & Lens Shift</h2><div id="zoomFields"></div><div class="field"><label><span>Projektionsverhältnis</span><b id="ratio">–</b></label></div><label class="checks"><input type="checkbox" id="auto" checked> Bild automatisch zentrieren (Lens Shift)</label><label class="checks" style="margin-top:8px"><input type="checkbox" id="keystone"> Kontinuierliche automatische Trapezkorrektur (ISA 5.0)</label><small>Wenn ISA 5.0 / Auto-Keystone aktiv ist, werden Lens Shift und intelligente Bildanpassung nicht frei kombiniert. In diesem Planer wird Lens Shift dann deaktiviert und die Korrektur als digitale Rechteck-Einpassung innerhalb des optischen Trapezes angenähert.</small><div id="shiftFields"></div><small id="shiftInfo"></small><div class="status" id="opticalStatus" role="status"></div><button id="factory">Lens Shift Werkseinstellung</button></div><div class="panel section"><h2>03 · Signalquelle</h2><label for="signal">Auflösung (B × H)</label><select id="signal" style="width:100%;margin:8px 0;padding:8px;color:#e3edf5;background:#16222e;border:1px solid #536478;border-radius:6px"></select><small id="signalInfo"></small><div class="sep"></div><small>Geometrisches Modell: proportional, mittig, ohne Beschnitt. HDMI-Kompatibilität nicht für alle Auflösungen bestätigt. Schwarze Balken bleiben Teil des optischen 16:9-Rasters.</small></div><div class="panel section"><h2>04 · Leinwand & Raum</h2><div class="pair" id="roomFields"></div><div class="status" id="roomStatus" role="status"></div><div class="checks"><label><input id="ceiling" type="checkbox"> Deckenmontage (invertiert)</label><label><input id="beam" type="checkbox" checked> Lichtkegel</label><label><input id="dims" type="checkbox" checked> Maße</label><label><input id="walls" type="checkbox" checked> Wände</label></div><div class="sep"></div><button id="reset">Alle Werte zurücksetzen</button></div><div class="panel"><div class="minihead">Leinwand · orthogonale Frontansicht</div><canvas id="mini"></canvas></div></aside></main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (n,a,b) => Math.max(a, Math.min(b, n));
+const fmt = (n,d=2) => Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const defaultState = {
+  signal: '1600x1200',
+  yaw: 0,
+  d: 5.4,
+  x: 0,
+  dy: -1.0,
+  z: 1.1111111111111112,
+  sh: 0,
+  sv: 0,
+  sw: 3.66,
+  hh: 2.74,
+  bottom: .4,
+  rw: 6.4,
+  rd: 7,
+  rh: 3.8,
+  auto: true,
+  keystone: false,
+  ceiling: false,
+  beam: true,
+  dims: true,
+  walls: true
+};
+let S = {...defaultState};
+let C = {yaw:.75,pitch:.42,zoom:1,view:'iso'};
+let mode = 'orbit', drag = null, P = null;
+const defs = {
+  d:['Linsenabstand d (m)',.1,15,.01],
+  x:['Seitlicher Abstand X (m)',-8,8,.01],
+  dy:['Höhenabstand ΔY (m)',-6,6,.01],
+  yaw:['Drehung um Hochachse (°)',-45,45,.1],
+  z:['Optischer Zoom (×)',1,1.25,.001],
+  sh:['Horizontaler Lens Shift (%)',-45,45,.1],
+  sv:['Vertikaler Lens Shift (%)',-120,120,.1],
+  sw:['Leinwandbreite (m)',.3,12,.01],
+  hh:['Leinwandhöhe (m)',.2,8,.01],
+  bottom:['Unterkante über Boden (m)',0,8,.01],
+  rw:['Raumbreite (m)',1,20,.01],
+  rd:['Raumtiefe (m)',1,20,.01],
+  rh:['Raumhöhe (m)',1,12,.01]
+};
+const allInputs = {};
+function makeField(key,parent,range=true){
+  const [label,min,max,step] = defs[key];
+  const root = document.createElement('div');
+  root.className = range ? 'field' : '';
+  const l = document.createElement('label');
+  l.textContent = label;
+  const num = document.createElement('input');
+  Object.assign(num,{type:'number',min,max,step,value:S[key]});
+  num.setAttribute('aria-label',label);
+  l.append(num); root.append(l);
+  let r = null;
+  if(range){
+    r = document.createElement('input');
+    Object.assign(r,{type:'range',min,max,step,value:S[key]});
+    r.setAttribute('aria-label',label+' Regler');
+    root.append(r);
+    r.oninput = ()=>{ S[key]=+r.value; update(); };
+  }
+  num.oninput = ()=>{
+    if(num.value !== '' && Number.isFinite(+num.value) && +num.value >= min && +num.value <= max){
+      S[key] = +num.value; update(num);
+    }
+  };
+  num.onchange = ()=>{ if(num.value !== '' && Number.isFinite(+num.value)) S[key]=clamp(+num.value,min,max); update(); };
+  $(parent).append(root);
+  allInputs[key] = {num,r};
+}
+['d','x','dy','yaw'].forEach(k=>makeField(k,'positionFields'));
+makeField('z','zoomFields');
+['sh','sv'].forEach(k=>makeField(k,'shiftFields'));
+['sw','hh','bottom','rw','rd','rh'].forEach(k=>makeField(k,'roomFields',false));
+
+const signals = [[3840,2160,'16:9'],[2560,1440,'16:9'],[1920,1080,'16:9'],[1280,720,'16:9'],[4096,2160,'256:135'],[1920,1200,'16:10'],[2560,1600,'16:10'],[1280,800,'16:10'],[1600,1200,'4:3'],[1440,1080,'4:3'],[1280,960,'4:3'],[1024,768,'4:3'],[800,600,'4:3'],[1280,1024,'5:4'],[2560,1080,'64:27'],[3440,1440,'43:18']];
+for(const [w,h,a] of signals){
+  const o = document.createElement('option');
+  o.value = w+'x'+h;
+  o.textContent = w+' × '+h+' ('+a+')';
+  $('signal').append(o);
+}
+$('signal').onchange = e => { S.signal = e.target.value; update(); };
+
+function polygonArea(poly){
+  return Math.abs(poly.reduce((sum,p,i)=>{ const q = poly[(i+1)%poly.length]; return sum + p[0]*q[1] - q[0]*p[1]; },0))/2;
+}
+function clipScreen(poly, sw, hh){
+  for(const [axis,limit,sign] of [[0,-sw/2,1],[0,sw/2,-1],[1,-hh/2,1],[1,hh/2,-1]]){
+    let out=[];
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i], b=poly[(i+1)%poly.length];
+      const fa = sign*(a[axis]-limit), fb = sign*(b[axis]-limit);
+      if(fa>=0) out.push(a);
+      if((fa>=0)!==(fb>=0)){
+        const t = fa/(fa-fb);
+        out.push(a.map((x,j)=>x+(b[j]-x)*t));
+      }
+    }
+    poly = out;
+    if(!poly.length) return 0;
+  }
+  return polygonArea(poly);
+}
+function polyCentroid(poly){
+  return poly.reduce((a,p)=>[a[0]+p[0],a[1]+p[1]],[0,0]).map(v=>v/poly.length);
+}
+function pointInConvex(pt, poly){
+  let sign = 0;
+  for(let i=0;i<poly.length;i++){
+    const a = poly[i], b = poly[(i+1)%poly.length];
+    const cross = (b[0]-a[0])*(pt[1]-a[1]) - (b[1]-a[1])*(pt[0]-a[0]);
+    if(Math.abs(cross) < 1e-8) continue;
+    const s = Math.sign(cross);
+    if(!sign) sign = s;
+    else if(s !== sign) return false;
+  }
+  return true;
+}
+function keystoneRect(poly, ar){
+  const [cx0,cy0] = polyCentroid(poly);
+  const xs = poly.map(p=>p[0]), ys = poly.map(p=>p[1]);
+  const maxH = Math.max(...ys)-Math.min(...ys);
+  const maxW = Math.max(...xs)-Math.min(...xs);
+  let best = null;
+  let bestA = 0;
+  const xSpan = maxW * 0.16;
+  const ySpan = maxH * 0.16;
+  for(let sx=-4; sx<=4; sx++) for(let sy=-4; sy<=4; sy++){
+    const cx = cx0 + sx*xSpan/4, cy = cy0 + sy*ySpan/4;
+    let lo = 0, hi = maxH;
+    for(let i=0;i<26;i++){
+      const h = (lo+hi)/2, w = h*ar;
+      const rect = [[cx-w/2,cy-h/2],[cx+w/2,cy-h/2],[cx+w/2,cy+h/2],[cx-w/2,cy+h/2]];
+      if(rect.every(p=>pointInConvex(p, poly))) lo = h; else hi = h;
+    }
+    const h = lo, w = h*ar, area = w*h;
+    if(area > bestA){
+      bestA = area;
+      best = [[cx-w/2,cy-h/2],[cx+w/2,cy-h/2],[cx+w/2,cy+h/2],[cx-w/2,cy+h/2]];
+    }
+  }
+  return best || poly;
+}
+function bounds(q){
+  const xs=q.map(a=>a[0]), ys=q.map(a=>a[1]);
+  return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+}
+
+function calc(s){
+  const R = 1.5/s.z;
+  const B = s.d/R;
+  const H = B*9/16;
+  const D = Math.hypot(B,H)/.0254;
+  const cy = s.bottom + s.hh/2;
+  const ly = cy + s.dy;
+  const sign = s.ceiling ? -1 : 1;
+  const theta = s.yaw*Math.PI/180;
+  const c = Math.cos(theta), t = Math.sin(theta);
+  const den = s.d*c - s.x*t;
+  const reqH = den>0 ? (-s.x*c-s.d*t)/den*R*200*sign : Math.sign(-s.x*c-s.d*t||1)*1e6;
+  const reqV = den>0 ? -s.dy/den*R*16/9*200*sign : Math.sign(-s.dy||1)*1e6;
+  const lensAllowed = !s.keystone;
+  const sh = lensAllowed ? (s.auto ? clamp(reqH,-45,45) : s.sh) : 0;
+  const sv = lensAllowed ? (s.auto ? clamp(reqV,-120,120) : s.sv) : 0;
+  const combined = lensAllowed && Math.abs(sh)>.01 && Math.abs(sv)>.01;
+  const axisFail = lensAllowed && s.auto && (den<=0 || Math.abs(reqH)>45.00001 || Math.abs(reqV)>120.00001);
+  const fitW = Math.min(s.sw,s.hh*16/9);
+  const roomScreen = s.sw>s.rw || s.bottom+s.hh>s.rh;
+  const bodyLo = ly+(s.ceiling?-.046:-.203);
+  const bodyHi = ly+(s.ceiling?.203:.046);
+  const bodyX = s.x+sign*.083;
+  const [sigW,sigH] = s.signal.split('x').map(Number);
+  const ar = sigW/sigH;
+  const activeB = Math.min(B,H*ar);
+  const activeH = activeB/ar;
+  const activeFitW = Math.min(s.sw,s.hh*ar)*Math.max(1,(16/9)/ar);
+
+  function ray(u,v){
+    const a = u + sign*sh/200/R;
+    const b = v + sign*sv/200/R*9/16;
+    const k = c - t*a;
+    return [s.x + s.d*(t + c*a)/k, s.dy + s.d*b/k];
+  }
+  function project(u,v,active=true){
+    const w = active ? activeB : B, h = active ? activeH : H;
+    return ray((u-.5)*w/s.d,(v-.5)*h/s.d);
+  }
+  const raster = [[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>project(u,v,false));
+  const opticalContent = [[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>project(u,v,true));
+  const content = s.keystone && Math.abs(s.yaw) > 1e-7 ? keystoneRect(opticalContent, ar) : opticalContent;
+  const center = ray(0,0);
+  const [ix,iy] = center;
+  const axis = [s.x + s.d*Math.tan(theta), s.dy];
+  const rb = bounds(raster), ob = bounds(opticalContent), ab = bounds(content);
+  const overlap = clipScreen(raster.map(p=>p.slice()), s.sw, s.hh);
+  const activeOverlap = clipScreen(content.map(p=>p.slice()), s.sw, s.hh);
+  const over = overlap + 1e-6 < polygonArea(raster);
+  const activeOver = activeOverlap + 1e-6 < polygonArea(content);
+  const opticalArea = polygonArea(opticalContent), correctedArea = polygonArea(content);
+  const roomBody = bodyLo<0 || bodyHi>s.rh || Math.abs(bodyX)+.149 > s.rw/2 || s.d<.005 || s.d+.19 > s.rd;
+  const leftH = Math.hypot(content[3][0]-content[0][0], content[3][1]-content[0][1]);
+  const rightH = Math.hypot(content[2][0]-content[1][0], content[2][1]-content[1][1]);
+  const displayD = Math.hypot(ab.w,ab.h)/.0254;
+  return {
+    sigW,sigH,ar,activeB,activeH,R,B,H,D,displayD,cy,ly,reqH,reqV,sh,sv,ix,iy,combined,
+    combinedImpossible:combined&&Math.abs(sh)>=44.999,axisFail,over,overlap,fitW,roomScreen,roomBody,bodyX,bodyLo,bodyHi,
+    centered:Math.abs(ix)<.005&&Math.abs(iy)<.005,diagOK:D>=40-1e-6&&D<=300+1e-6,
+    project,raster,opticalContent,content,rb,ob,ab,leftH,rightH,axis,
+    rotatePoint:q=>q, angled:Math.abs(s.yaw)>1e-7, activeOver, activeOverlap, activeFitW,
+    keystoneActive:s.keystone && Math.abs(s.yaw)>1e-7, keystoneReduction: opticalArea>0 ? correctedArea/opticalArea : 1,
+    opticalArea, correctedArea, lensAllowed
+  };
+}
+
+function status(id,type,head,body){
+  const el=$(id); el.className='status '+type; el.innerHTML='<strong>'+head+'</strong>'+body;
+}
+function update(skip){
+  if(S.keystone){ S.auto=false; S.sh=0; S.sv=0; }
+  P = calc(S); const p = P;
+  for(const k in allInputs){
+    const {num,r}=allInputs[k];
+    const v = (k==='sh'?p.sh:k==='sv'?p.sv:S[k]);
+    if(num!==skip) num.value = +v.toFixed(3);
+    if(r) r.value = v;
+    if(k==='sh' || k==='sv'){
+      num.disabled = S.auto || S.keystone;
+      if(r) r.disabled = S.auto || S.keystone;
+    }
+  }
+  for(const k of ['auto','keystone','ceiling','beam','dims','walls']) $(k).checked = S[k];
+  $('auto').disabled = S.keystone;
+  $('ratio').textContent = fmt(p.R,3)+':1';
+  $('signal').value = S.signal;
+  $('imageSize').textContent = fmt(p.ab.w)+' × '+fmt(p.ab.h)+' m';
+  if(p.keystoneActive) $('contentDiag').textContent = fmt(p.displayD,1)+' Zoll Nutzbild · digital entzerrt';
+  else $('contentDiag').textContent = p.angled ? 'Trapez · keine reguläre Bilddiagonale' : fmt(Math.hypot(p.activeB,p.activeH)/.0254,1)+' Zoll Nutzbild';
+  $('edgeSize').textContent = p.angled ? 'Seitenhöhe links / rechts: '+fmt(p.leftH)+' / '+fmt(p.rightH)+' m' : '';
+  $('rasterSize').textContent = '16:9-Raster: '+fmt(p.rb.w)+' × '+fmt(p.rb.h)+' m'+(p.keystoneActive?' · optisch trapezförmig':'');
+  $('signalInfo').textContent = p.keystoneActive
+    ? 'Nutzbild: '+fmt(p.ab.w)+' × '+fmt(p.ab.h)+' m · digitale Keystone-Nutzfläche '+fmt(100*p.keystoneReduction,1)+' % des optischen Nutzbilds'
+    : 'Nutzbild: '+fmt(p.ab.w)+' × '+fmt(p.ab.h)+' m · '+fmt(100*p.activeB*p.activeH/(p.B*p.H),1)+' % der Rasterfläche';
+  $('diag').textContent = (p.angled && !p.keystoneActive ? 'Referenz bei 0°: ' : '') + fmt(p.keystoneActive ? p.displayD : p.D,1) + ' Zoll · ' + ((p.keystoneActive ? p.displayD : p.D)>=60 && (p.keystoneActive ? p.displayD : p.D)<=150 ? 'im empfohlenen Bereich' : p.diagOK ? 'außerhalb der Empfehlung 60–150″' : 'außerhalb 40–300″');
+  $('throwRange').textContent = p.angled ? 'Nur bei 0°' : fmt(p.activeFitW*1.2)+'–'+fmt(p.activeFitW*1.5)+' m';
+  $('throwNote').textContent = p.angled ? 'Optischer Einpassbereich nur für 0°.' : 'Rein optisch · Weitwinkel bis Tele';
+  for(const k of ['fit','fitRaster']){
+    $(k).disabled = p.angled; $(k).title = p.angled ? 'Nur bei 0° Drehung verfügbar' : '';
+  }
+  $('coverage').textContent = fmt(100*p.activeOverlap/(S.sw*S.hh),1)+' %';
+  $('coverageSub').textContent = p.activeOver ? 'Nutzbild ragt über Leinwand hinaus' : p.over ? 'Nutzbild passt; optisches Raster ragt über' : 'Nutzbild und Raster innerhalb der Leinwand';
+  $('lensHeight').textContent = 'Linsenmitte über Boden: '+fmt(p.ly)+' m · zur Decke: '+fmt(S.rh-p.ly)+' m';
+  $('shiftInfo').textContent = S.keystone
+    ? 'ISA 5.0 / Auto-Keystone aktiv: Lens Shift im Planer deaktiviert, da XGIMI die Kombination nicht unterstützt. Das entzerrte Bild wird als angenäherte Rechteck-Einpassung innerhalb des optischen Trapezes dargestellt.'
+    : 'Für Bildmitte benötigt: H '+fmt(p.reqH,1)+' %, V '+fmt(p.reqV,1)+' %. Einzelachsengrenzen: ±'+fmt(p.B*.225)+' m horizontal / ±'+fmt(p.H*.6)+' m vertikal. '+(S.ceiling?'Vorzeichen am invertierten Gerät.':'');
+  const info = 'Mittlerer Bildstrahl relativ zur Leinwand: '+fmt(p.ix)+' m horizontal, '+fmt(p.iy)+' m vertikal.';
+  if(!p.diagOK) status('opticalStatus','bad','Außerhalb der spezifizierten Bildgröße', info+' Optische Fokussierbarkeit nicht bestätigt.');
+  else if(S.keystone && p.angled) status('opticalStatus', p.activeOver?'warn':'ok', 'ISA 5.0 geometrisch angenähert', info+' XGIMI nennt kontinuierliche automatische Trapezkorrektur, veröffentlicht aber keinen exakten Korrekturalgorithmus. Dargestellt ist ein konservatives digital entzerrtes Rechteck innerhalb des optischen Trapezes.');
+  else if(p.axisFail) status('opticalStatus','bad','Zentrierung optisch nicht erreichbar', info+' Mindestens eine Einzelachsengrenze überschritten. '+(p.combined?'Kombination zusätzlich ungeprüft.':''));
+  else if(p.combinedImpossible) status('opticalStatus','bad','Diese Lens-Shift-Kombination ist ausgeschlossen', info+' XGIMI erlaubt den maximalen horizontalen Shift nur bei V = 0 %.');
+  else if(p.combined) status('opticalStatus','warn','Kombinierter Lens Shift nicht verifiziert', info+' XGIMI veröffentlicht keine vollständige Grenzkurve. Gelb = hypothetische Position.');
+  else if(p.angled) status('opticalStatus','warn','Schrägprojektion ohne Keystone', info+' Trapez geometrisch berechnet; Fokus und reale Bildqualität nicht verifiziert.');
+  else if(p.over) status('opticalStatus','warn','Optisches 16:9-Raster überragt die Leinwand', info+' Die optische Geometrie liegt innerhalb der Einzelachsengrenzen.');
+  else status('opticalStatus','ok', p.centered ? 'Zentrierung nach Einzelachsmodell möglich' : 'Einzelachsmodell: Position plausibel', info+' Keine Garantie für reale Geräte-/Zoomtoleranzen.');
+
+  if(p.roomScreen || p.roomBody) status('roomStatus','bad','Raumgrenze überschritten', (p.roomScreen?'Leinwand passt nicht an die Wand. ':'')+(p.roomBody?'Projektor bzw. Gehäuse überschreitet die Raumgrenze. ':'')+'Gehäuselage angenähert.');
+  else status('roomStatus','ok','Geometrisch im Raum','Die Raumdarstellung ist dekorativ; Montagefläche, Kabel und Lüftungsabstände separat prüfen.');
+  draw(); drawMini();
+}
+for(const k of ['auto','keystone','ceiling','beam','dims','walls']){
+  $(k).onchange = e => {
+    if(k==='keystone' && e.target.checked){ S.keystone = true; S.auto = false; S.sh = 0; S.sv = 0; }
+    else if(k==='keystone' && !e.target.checked){ S.keystone = false; }
+    else if(k==='auto' && !e.target.checked){ S.sh = P.sh; S.sv = P.sv; S.auto = false; }
+    else S[k] = e.target.checked;
+    if(k==='auto' && e.target.checked) S.auto = true;
+    update();
+  };
+}
+$('center').onclick = ()=>{ S.x=0; S.dy=0; update(); };
+function fitWidth(w){ if(P.angled) return; let ratio=S.d/w; S.z=clamp(1.5/ratio,1,1.25); if(ratio<1.2||ratio>1.5) S.d=clamp(w*1.5/S.z,.1,15); if(!S.keystone) S.auto=true; update(); }
+$('fit').onclick = ()=>fitWidth(P.activeFitW);
+$('fitRaster').onclick = ()=>fitWidth(P.fitW);
+$('factory').onclick = ()=>{ S.keystone=false; S.auto=false; S.sh=0; S.sv=100; update(); };
+$('reset').onclick = ()=>{ S = {...defaultState}; setView('iso'); update(); };
+
+const canvas = $('scene'), mini = $('mini');
+let ctx, faces, V, rotateModel=false;
+function setup(c){ const dpr = Math.max(1,window.devicePixelRatio||1), r = c.getBoundingClientRect(); c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr); const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return {g,w:r.width,h:r.height}; }
+function projection(w,h){
+  const a=C.yaw,b=C.pitch,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const right=[ca,0,-sa], up=[-sa*sb,cb,-ca*sb], near=[sa*cb,sb,ca*cb];
+  const dot=(u,v)=>u.reduce((s,n,i)=>s+n*v[i],0);
+  const center=[0,S.rh/2,S.rd/2];
+  const pts=[]; for(const x of [-S.rw/2,S.rw/2]) for(const y of [0,S.rh]) for(const z of [0,S.rd]) pts.push([x,y,z]);
+  const xs=pts.map(p=>dot(p,right)), ys=pts.map(p=>dot(p,up));
+  let scale=Math.min((w-86)/(Math.max(...xs)-Math.min(...xs)),(h-80)/(Math.max(...ys)-Math.min(...ys)))*C.zoom; scale=Math.max(2,scale);
+  return {right,up,near,scale,center,pr:p=>{ const q=p.map((v,i)=>v-center[i]); return [w/2+dot(q,right)*scale, h/2-dot(q,up)*scale, dot(q,near)]; }};
+}
+function flush(){ faces.sort((a,b)=>a.z-b.z); for(const f of faces){ ctx.beginPath(); f.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle=f.fill; ctx.fill(); if(f.stroke){ ctx.strokeStyle=f.stroke; ctx.lineWidth=f.lw||1; ctx.stroke(); } } }
+function face(pts,fill,stroke,lw){ faces.push({pts:pts.map(V.pr),z:pts.reduce((s,p)=>s+V.pr(p)[2],0)/pts.length,fill,stroke,lw}); }
+function poly(pts,fill,stroke,lw){ face(pts,fill,stroke,lw); }
+function line(a,b,color='#d7edf1',lw=1,dash=[]){ const A=V.pr(a), B=V.pr(b); ctx.save(); ctx.setLineDash(dash); ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke(); ctx.restore(); }
+function label(p,t,color='#d9e8ef',off=[0,-10]){ const [x,y]=V.pr(p); ctx.fillStyle=color; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(t,x+off[0],y+off[1]); }
+function dim(a,b,t){ line(a,b,'#c7e4ea',1,[4,3]); for(const p of [a,b]){ const [x,y]=V.pr(p); ctx.fillStyle='#c7e4ea'; ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fill(); } label(a.map((x,i)=>(x+b[i])/2),t); }
+function rect(x1,y1,x2,y2,z){ return [[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]]; }
+function box(x1,y1,z1,x2,y2,z2,colors){
+  const a=[x1,y1,z1],b=[x2,y1,z1],c=[x2,y2,z1],d=[x1,y2,z1],e=[x1,y1,z2],f=[x2,y1,z2],g=[x2,y2,z2],h=[x1,y2,z2];
+  [[[a,b,c,d],0],[[e,f,g,h],1],[[a,e,h,d],2],[[b,f,g,c],3],[[d,c,g,h],4],[[a,b,f,e],5]].forEach(([p,i])=>face(p,colors[i]||colors[0],'#00000018',.5));
+}
+
+const sceneColors = ['#777773','#585c5d','#656967','#45494b','#a1a09a','#393c3e'];
+function projector(){
+  const p=P, sg=S.ceiling?-1:1, x=p.bodyX, y=p.ly, z=S.d;
+  const xx=t=>x+t, yy=t=>y+sg*t;
+  function b(x1,y1,z1,x2,y2,z2,cols){ box(xx(x1),Math.min(yy(y1),yy(y2)),z+z1,xx(x2),Math.max(yy(y1),yy(y2)),z+z2,cols); }
+  b(-.133,-.15,.003,.133,.046,.183,sceneColors);
+  b(-.149,-.203,.006,.149,-.183,.19,['#8d8a82','#5c5b56','#676962','#676962','#99968c']);
+  b(-.149,-.19,.06,-.132,-.023,.175,sceneColors);
+  b(.132,-.19,.06,.149,-.023,.175,sceneColors);
+  let lo=Math.min(yy(-.145),yy(-.04)), hi=Math.max(yy(-.145),yy(-.04));
+  face(rect(x-.125,lo,x+.125,hi,z-.001),'#676b6c','#979891');
+  let gLo=Math.min(yy(-.033),yy(.039)), gHi=Math.max(yy(-.033),yy(.039));
+  face(rect(x-.125,gLo,x+.125,gHi,z-.0015),'#161c20','#333e43');
+  function circle(r,zz,col){ let pts=[]; for(let i=0;i<36;i++){ const a=i*Math.PI/18; pts.push([S.x+Math.cos(a)*r,p.ly+Math.sin(a)*r,zz]); } face(pts,col); }
+  circle(.026,z-.002,'#b44b40'); circle(.023,z-.003,'#25272a'); circle(.017,z-.004,'#090e19'); circle(.010,z-.005,'#35566b'); circle(.005,z-.006,'#8fc2ce');
+  flush();
+  if(V.near[0]*Math.sin(S.yaw*Math.PI/180)-V.near[2]*Math.cos(S.yaw*Math.PI/180)>.04){ for(let j=1;j<10;j++){ const Y=lo+(hi-lo)*j/10; line([x-.119,Y,z-.003],[x+.119,Y,z-.003],'#41474a',.6); } }
+}
+
+function wallPanel(x,z,w,h,wall='left'){
+  const y0=.9, y1=y0+h;
+  if(wall==='left') box(-S.rw/2+.012,y0,z,-S.rw/2+.04,y1,z+w,['#2a3b33','#213028','#31463b','#31463b','#375142','#1a261f']);
+  else box(S.rw/2-.04,y0,z,S.rw/2-.012,y1,z+w,['#2a3b33','#213028','#31463b','#31463b','#375142','#1a261f']);
+}
+function loungeDecor(){
+  // Realistic simulator bay surfaces with no view-blocking furniture
+  // Dark teeing platform
+  poly([[-1.08,.006,2.05],[1.08,.006,2.05],[1.08,.006,3.28],[-1.08,.006,3.28]],'#202629','#384149');
+  // Main hitting turf
+  poly([[-.92,.008,2.14],[.92,.008,2.14],[.92,.008,3.18],[-.92,.008,3.18]],'#2f5c35','#6ea874');
+  // Strike strip
+  poly([[-.36,.010,2.36],[.36,.010,2.36],[.36,.010,2.92],[-.36,.010,2.92]],'#27472b','#8fd298');
+  // Tee line
+  line([-.28,.012,2.63],[.28,.012,2.63],'#edf6ef',1.8);
+  // Tee shadow / ball spot
+  poly([[-.03,.013,2.62],[.03,.013,2.62],[.03,.013,2.68],[-.03,.013,2.68]],'#dfe8e0','#ffffff');
+  // Low perimeter LED light slots in floor only, no blocking objects
+  poly([[-S.rw/2+.05,.004,4.55],[-S.rw/2+.12,.004,4.55],[-S.rw/2+.12,.004,S.rd-.45],[-S.rw/2+.05,.004,S.rd-.45]],'#6f624f','#f0d6ab');
+  poly([[S.rw/2-.12,.004,4.55],[S.rw/2-.05,.004,4.55],[S.rw/2-.05,.004,S.rd-.45],[S.rw/2-.12,.004,S.rd-.45]],'#6f624f','#f0d6ab');
+}
+function draw(){
+  if(!P) return;
+  const {g,w,h} = setup(canvas); ctx = g; V = projection(w,h);
+  const p=P, A=S.rw/2, D=S.rd, H=S.rh;
+  const grd=ctx.createLinearGradient(0,0,0,h); grd.addColorStop(0,'#191d22'); grd.addColorStop(.55,'#11161b'); grd.addColorStop(1,'#0a0d11'); ctx.fillStyle=grd; ctx.fillRect(0,0,w,h);
+  faces=[];
+
+  // Warm wood floor with finer plank pattern
+  poly([[-A,0,0],[A,0,0],[A,0,D],[-A,0,D]],'#846f59','#b19373');
+  for(let z=0; z<D; z+=.22){
+    const i=Math.round(z/.22);
+    poly([[-A,.001,z],[A,.001,z],[A,.001,Math.min(D,z+.22)],[-A,.001,Math.min(D,z+.22)]], ['#7b6754','#876f5b','#735f4f','#8b755f','#756250'][i%5]);
+    line([-A,.0025,z],[A,.0025,z],'#58493b',.4);
+    for(let x=-A+((i%4)*.48); x<A; x+=1.62) line([x,.003,z],[x,.003,Math.min(D,z+.22)],'#5a4b3e',.35);
+  }
+  // Dark, low-profile simulator carpet close to screen
+  poly([[-2.10,.004,.45],[2.10,.004,.45],[2.10,.004,3.55],[-2.10,.004,3.55]],'#283233','#435051');
+
+  if(S.walls){
+    // Screen wall only; no rear wall and only low side trims to avoid blocking the view
+    poly(rect(-A,0,A,H,0),'#101418','#59616a');
+    poly(rect(-S.sw/2-.18,S.bottom-.04,S.sw/2+.18,S.bottom+S.hh+.04,.004),'#171c21','#3e454d');
+    // Low side wall trims / acoustic bases
+    const trimH=.48;
+    if(V.near[0]>0) poly([[-A,0,0],[-A,0,D],[-A,trimH,D],[-A,trimH,0]],'#232a31','#4c5660');
+    else poly([[A,0,0],[A,0,D],[A,trimH,D],[A,trimH,0]],'#232a31','#4c5660');
+    // Slim ambient light coves near the screen wall and ceiling edge
+    poly(rect(-A+.06,H-.08,A-.06,H-.03,.02),'#473e32','#f2d4a8');
+    poly(rect(-A+.08,.06,A-.08,.10,.02),'#2a2f35','#484f56');
+    poly(rect(-A+.06,.06,-A+.02,H-.06,.02),'#393028','#d3b289');
+    poly(rect(A-.02,.06,A-.06,H-.06,.02),'#393028','#d3b289');
+  }
+
+  loungeDecor();
+
+  // screen frame and white impact screen
+  const sw=S.sw/2, sh=S.hh/2, cy=p.cy;
+  poly(rect(-sw-.035,cy-sh-.035,sw+.035,cy+sh+.035,.012),'#111315','#90989f');
+  poly(rect(-sw,cy-sh,sw,cy+sh,.016),'#ffffff','#d9dddf');
+  // subtle screen skirt/shadow area below to improve realism without blocking view
+  poly(rect(-sw-.01,cy-sh-.11,sw+.01,cy-sh-.02,.011),'#2f3337','#4a4f54');
+  flush(); faces=[];
+
+  // raster and content on screen plane
+  function plane(q,z){ return [q[0], cy+q[1], z]; }
+  const screenQuad = rect(-sw,cy-sh,sw,cy+sh,.0165);
+  const raster=p.raster.map(q=>plane(q,.021));
+  const opticalContent=p.opticalContent.map(q=>plane(q,.024));
+  const content=p.content.map(q=>plane(q,.028));
+  const warn = p.combined || !p.diagOK || p.axisFail || (p.angled && !p.keystoneActive);
+  const color = warn ? '#ffd08c' : '#79e5ed';
+  const correctedColor = p.keystoneActive ? '#6fc7ff' : '#79e5ed';
+
+  // 2D helper for more reliable clipping to the white screen
+  function path3D(points){
+    ctx.beginPath();
+    points.map(V.pr).forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+    ctx.closePath();
+  }
+  function fill3D(points, fill, alpha=1){
+    ctx.save(); ctx.globalAlpha=alpha; path3D(points); ctx.fillStyle=fill; ctx.fill(); ctx.restore();
+  }
+  function stroke3D(points, stroke, lw=1, dash=[]){
+    ctx.save(); ctx.setLineDash(dash); path3D(points); ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); ctx.restore();
+  }
+  function drawProjectedScene(){
+    let minX=p.ab.minX, maxX=p.ab.maxX, minY=p.ab.minY, maxY=p.ab.maxY;
+    function mp(u,v){ return plane([minX + (maxX-minX)*u, minY + (maxY-minY)*v], .029); }
+    // very light screen base, keeps unprojected areas white
+    fill3D(screenQuad,'#ffffff',1);
+    // sky with soft gradient bands
+    for(let i=0;i<28;i++){
+      const y1=i/28, y2=(i+1)/28, f=i/27;
+      const rgb = y2<0.56 ? [Math.round(92+28*f),Math.round(140+38*f),Math.round(170+48*f)] : [Math.round(118+16*f),Math.round(148+14*f),Math.round(126+10*f)];
+      fill3D([[0,y1],[1,y1],[1,y2],[0,y2]].map(q=>mp(...q)),'rgb('+rgb.join(',')+')');
+    }
+    // horizon haze
+    fill3D([[0,0.52],[1,0.52],[1,0.60],[0,0.60]].map(q=>mp(...q)),'rgba(220,233,220,.28)');
+    // distant hills / tree line
+    fill3D([[0,0.57],[0.06,0.51],[0.14,0.49],[0.24,0.50],[0.33,0.46],[0.46,0.53],[0.56,0.47],[0.68,0.50],[0.79,0.46],[0.89,0.49],[1,0.44],[1,0.60],[0,0.60]].map(q=>mp(...q)),'#7d9186');
+    fill3D([[0,0.63],[0.11,0.58],[0.22,0.60],[0.34,0.57],[0.46,0.62],[0.58,0.58],[0.73,0.61],[0.86,0.58],[1,0.60],[1,0.70],[0,0.70]].map(q=>mp(...q)),'#758f67');
+    // fairway and landing area
+    fill3D([[0,0.60],[1,0.60],[1,1],[0,1]].map(q=>mp(...q)),'#5d8c54');
+    fill3D([[0.38,1],[0.62,1],[0.77,0.72],[0.58,0.62],[0.42,0.62],[0.23,0.72]].map(q=>mp(...q)),'#98cd72');
+    fill3D([[0.42,1],[0.58,1],[0.70,0.76],[0.56,0.66],[0.44,0.66],[0.30,0.76]].map(q=>mp(...q)),'#a8db81');
+    // mowing stripes to boost realism
+    for(let i=0;i<10;i++){
+      const a=0.34+i*0.03,b=a+0.03; if(b>0.66) break;
+      fill3D([[a,1],[b,1],[0.58+(b-0.5)*0.55,0.66],[0.58+(a-0.5)*0.55,0.66]].map(q=>mp(...q)), i%2?'rgba(160,210,118,.16)':'rgba(90,130,64,.14)');
+    }
+    // rough, bunkers and path details
+    fill3D([[0,0.68],[0.12,0.66],[0.20,0.73],[0.14,0.86],[0,0.89]].map(q=>mp(...q)),'#507b45');
+    fill3D([[1,0.68],[0.88,0.66],[0.80,0.73],[0.86,0.86],[1,0.89]].map(q=>mp(...q)),'#507b45');
+    fill3D([[0.15,0.78],[0.21,0.75],[0.26,0.78],[0.25,0.84],[0.18,0.85],[0.14,0.82]].map(q=>mp(...q)),'#d8c9ab');
+    fill3D([[0.73,0.71],[0.79,0.69],[0.85,0.71],[0.84,0.76],[0.78,0.78],[0.72,0.75]].map(q=>mp(...q)),'#d4c5a6');
+    // target flag and a small white distance marker
+    fill3D([[0.496,0.63],[0.504,0.63],[0.504,0.84],[0.496,0.84]].map(q=>mp(...q)),'#f3f4f5');
+    fill3D([[0.504,0.63],[0.568,0.655],[0.504,0.692]].map(q=>mp(...q)),'#d54f4c');
+    fill3D([[0.58,0.74],[0.62,0.74],[0.62,0.78],[0.58,0.78]].map(q=>mp(...q)),'rgba(245,245,245,.55)');
+  }
+
+  // White screen stays visible at all times; projected image is clipped to the screen area
+  ctx.save();
+  path3D(screenQuad); ctx.clip();
+  if(p.keystoneActive) fill3D(opticalContent,'rgba(64,114,145,.10)');
+  drawProjectedScene();
+  ctx.restore();
+
+  // optical raster / active image outlines, clipped to screen and non-filled so white remains visible
+  ctx.save(); path3D(screenQuad); ctx.clip();
+  stroke3D(raster, p.over?'#ff8b82':'#a9b2ba', 1.1, p.combined?[6,4]:[]);
+  if(p.keystoneActive) stroke3D(opticalContent,'#5a839b',1.0,[4,4]);
+  stroke3D(content, p.activeOver?'#ff8b82':correctedColor, 1.8, warn?[6,4]:[]);
+  ctx.restore();
+
+  if(S.beam){
+    const L=[S.x,p.ly,S.d];
+    for(let i=0;i<4;i++) poly([L,raster[i],raster[(i+1)%4]], warn?'rgba(255,195,100,.045)':'rgba(126,227,244,.055)');
+    for(const c of raster) line(L,c,color,1,warn?[6,5]:[]);
+    if(p.keystoneActive) for(const c of opticalContent) line(L,c,'#477792',.7,[3,5]);
+    line(L,[p.ix,cy+p.iy,.029],color,1,[3,5]);
+    if(p.angled) line(L,[p.axis[0],cy+p.axis[1],.029],'#e9edf0',1,[2,6]);
+  }
+
+  if(S.ceiling) line([p.bodyX,p.bodyHi,S.d+.095],[p.bodyX,H,S.d+.095],'#92999c',3);
+  else if(p.bodyLo>.03){
+    line([p.bodyX,0,S.d+.095],[p.bodyX,p.bodyLo,S.d+.095],'#949b9c',2,[5,4]);
+    poly([[p.bodyX-.15,.008,S.d-.02],[p.bodyX+.15,.008,S.d-.02],[p.bodyX+.15,.008,S.d+.21],[p.bodyX-.15,.008,S.d+.21]],'#232b30aa');
+  }
+  projector();
+
+  const Lp = V.pr([S.x,p.ly,S.d]);
+  ctx.strokeStyle=warn?'#ffcf88':'#7ce4eb'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(Lp[0],Lp[1],5.5,0,Math.PI*2); ctx.stroke();
+  if(S.dims){
+    dim([S.x,.035,0],[S.x,.035,S.d],fmt(S.d)+' m');
+    dim([-sw,cy-sh-.09,.04],[sw,cy-sh-.09,.04],fmt(S.sw)+' m');
+    dim([sw+.09,cy-sh,.04],[sw+.09,cy+sh,.04],fmt(S.hh)+' m');
+    if(Math.abs(S.x)>.005) dim([0,cy,S.d],[S.x,cy,S.d],'X '+fmt(S.x)+' m');
+    if(Math.abs(S.dy)>.005) dim([S.x,cy,S.d],[S.x,p.ly,S.d],'ΔY '+fmt(S.dy)+' m');
+    label([p.ab.minX + p.ab.w/2,cy+p.ab.maxY+.1,.04], fmt(p.ab.w)+' × '+fmt(p.ab.h)+' m', correctedColor);
+    label([S.x,p.ly,S.d],'XGIMI HORIZON 20 MAX', correctedColor,[0,24]);
+  } else label([S.x,p.ly,S.d],'XGIMI',correctedColor,[0,-18]);
+  ctx.font='11px system-ui'; ctx.textAlign='left'; ctx.fillStyle='#c8d2dc';
+  ctx.fillText('GOLF-SIMULATOR RAUM '+fmt(S.rw,1)+' × '+fmt(S.rd,1)+' × '+fmt(S.rh,1)+' m  ·  maßstäbliche Schnittansicht',13,19);
+  if(p.keystoneActive) ctx.fillText('ISA 5.0 angenähert: digitale Rechteckkorrektur innerhalb des optischen Trapezes',13,35);
+  else if(V.near[2]<-.05) ctx.fillText('Rückansicht: Leinwand zu Kontrollzwecken sichtbar',13,35);
+}
+
+function drawMini(){
+  if(!P) return;
+  const {g,w,h} = setup(mini), p=P;
+  const sx=S.sw/2, sy=S.hh/2;
+  const mx=Math.max(sx,Math.abs(p.rb.minX),Math.abs(p.rb.maxX),Math.abs(p.axis[0])), my=Math.max(sy,Math.abs(p.rb.minY),Math.abs(p.rb.maxY),Math.abs(p.axis[1]));
+  const sc=Math.min((w-44)/(2*mx),(h-35)/(2*my));
+  const x=v=>w/2+v*sc, y=v=>h/2-v*sc;
+  g.clearRect(0,0,w,h); g.fillStyle='#111923'; g.fillRect(0,0,w,h);
+  g.strokeStyle='#52606f'; g.setLineDash([3,4]); g.beginPath(); g.moveTo(8,h/2); g.lineTo(w-8,h/2); g.moveTo(w/2,8); g.lineTo(w/2,h-8); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#d5dadb'; g.fillRect(x(-sx),y(sy),2*sx*sc,2*sy*sc); g.strokeStyle='#fff'; g.strokeRect(x(-sx),y(sy),2*sx*sc,2*sy*sc);
+  function polygon(q,fill,stroke){ g.beginPath(); q.forEach((v,i)=>i?g.lineTo(x(v[0]),y(v[1])):g.moveTo(x(v[0]),y(v[1]))); g.closePath(); g.fillStyle=fill; g.fill(); g.strokeStyle=stroke; g.stroke(); }
+  polygon(p.raster,'#252c33',p.over?'#ff9292':'#8b98a5');
+  if(p.keystoneActive) polygon(p.opticalContent,'rgba(44,78,96,.75)','#5a839b');
+  g.lineWidth=2; g.setLineDash(p.combined||p.angled?[5,4]:[]);
+  polygon(p.content, p.keystoneActive ? 'rgba(70,145,195,.80)' : 'rgba(53,126,160,.8)', p.activeOver?'#ff9292':p.combined||(!p.keystoneActive&&p.angled)?'#ffd08c':'#79e5ed');
+  g.setLineDash([]);
+  g.strokeStyle='#ffcf88'; g.beginPath(); g.arc(x(p.axis[0]),y(p.axis[1]),4,0,Math.PI*2); g.stroke();
+  g.font='11px system-ui'; g.fillStyle='#d8e6ee'; g.textAlign='center';
+  g.fillText(p.keystoneActive ? 'Hellblau = digital korrigiertes Nutzbild' : '○ Linsenachse (ohne Lens Shift)', w/2, h-8);
+}
+
+const views={iso:[.75,.42],front:[0,0],top:[0,Math.PI/2],side:[Math.PI/2,0],rear:[Math.PI,0]};
+function setView(v){ C.yaw=views[v][0]; C.pitch=views[v][1]; C.zoom=1; C.view=v; document.querySelectorAll('[data-view]').forEach(e=>e.classList.toggle('active',e.dataset.view===v)); draw(); }
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('resetCam').onclick=()=>setView('iso');
+function setMode(m){
+  mode=m;
+  for(const k of ['orbit','move','heightMove','rotateProjector']) $(k).classList.toggle('active',k===m);
+  $('interaction').textContent = m==='orbit' ? 'Ziehen: Raum drehen · Mausrad: Ansicht zoomen · Beamer anklicken und ziehen: Position' : m==='move' ? 'Ziehen: Projektor in X/Z verschieben · für genaue Höhe Zahlenfeld nutzen' : m==='heightMove' ? 'Ziehen: Höhe ändern · X/Z bleiben fest' : 'Horizontal ziehen: Projektor um Hochachse drehen';
+}
+for(const m of ['orbit','move','heightMove','rotateProjector']) $(m).onclick=()=>setMode(m);
+canvas.addEventListener('pointerdown',e=>{ const r=canvas.getBoundingClientRect(), p=V.pr([S.x,P.ly,S.d]); const hit=Math.hypot(e.clientX-r.left-p[0],e.clientY-r.top-p[1])<24; drag={x:e.clientX,y:e.clientY,kind:mode==='orbit'&&hit?'move':mode,view:{...V},start:{...S},yaw:C.yaw,pitch:C.pitch}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y, v=drag.view;
+  if(drag.kind==='orbit'){ C.yaw=drag.yaw-dx*.008; C.pitch=clamp(drag.pitch+dy*.008,-1.45,Math.PI/2); C.view='custom'; document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active')); draw(); }
+  else if(drag.kind==='rotateProjector'){ S.yaw=clamp(drag.start.yaw+dx*.2,-45,45); update(); }
+  else if(drag.kind==='heightMove'){ const f=Math.max(.15,Math.abs(v.up[1])); S.dy=clamp(drag.start.dy-dy/(v.scale*f),-6,6); update(); }
+  else {
+    const a=v.right[0], b=v.right[2], c=v.up[0], d=v.up[2], det=a*d-b*c; const px=dx/v.scale, py=-dy/v.scale; let X,Z;
+    if(Math.abs(det)>.08){ X=(d*px-b*py)/det; Z=(-c*px+a*py)/det; } else { X=a*px; Z=b*px; }
+    S.x=clamp(drag.start.x+X,-8,8); S.d=clamp(drag.start.d+Z,.1,15); update();
+  }
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,()=>drag=null);
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); C.zoom=clamp(C.zoom*Math.exp(-e.deltaY*.001),.45,3.8); draw(); },{passive:false});
+new ResizeObserver(()=>{ draw(); drawMini(); }).observe(canvas);
+new ResizeObserver(drawMini).observe(mini);
+update();
+</script></body></html>
